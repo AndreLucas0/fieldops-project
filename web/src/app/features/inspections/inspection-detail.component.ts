@@ -17,6 +17,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { InspectionPlanningDialogComponent } from './inspection-planning-dialog.component';
 import { InspectionAssignmentDialogComponent } from './inspection-assignment-dialog.component';
 import { InspectionCancelDialogComponent } from './inspection-cancel-dialog.component';
+import { statusLabel as catalogStatusLabel } from '../../shared/components/status-badge/status-catalog';
 
 import type {
   AuditEvent,
@@ -241,19 +242,9 @@ export class InspectionDetailComponent {
       .subscribe((result) => this.evidence.set(result));
   }
 
+  /** Rótulos de `docs/telas-frontend.md` §17.1, os mesmos das listas e da revisão. */
   protected statusLabel(status: string): string {
-    const labels: Record<string, string> = {
-      DRAFT: 'Rascunho',
-      ASSIGNED: 'Atribuída',
-      IN_PROGRESS: 'Em andamento',
-      SUBMITTED: 'Aguardando revisão',
-      UNDER_REVIEW: 'Em revisão',
-      APPROVED: 'Aprovada',
-      REJECTED: 'Rejeitada',
-      CANCELED: 'Cancelada',
-    };
-
-    return labels[status] ?? status;
+    return catalogStatusLabel('inspection', status);
   }
 
   protected priorityLabel(priority: string): string {

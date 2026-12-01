@@ -193,6 +193,8 @@ export interface InspectionResponseUpsertRequest {
   valueNumber?: number | null;
   valueBoolean?: boolean | null;
   valueDate?: IsoDate | null;
+  /** Opção escolhida em itens SINGLE_CHOICE. */
+  valueChoice?: string | null;
   valueJson?: JsonObject | null;
   observation?: string | null;
   conformity?: Conformity;

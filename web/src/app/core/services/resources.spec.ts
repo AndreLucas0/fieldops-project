@@ -1,7 +1,7 @@
 /**
  * INT-001 — Verifica que HttpTemplatesService utiliza os endpoints reais do backend.
  *
- * O backend implementa `/templates` (não `/inspection-templates`).
+ * Usa o caminho documentado no OpenAPI, `/inspection-templates`. O backend também aceita o alias `/templates`, ausente do contrato.
  * Os testes confirmam o método HTTP e o caminho exato para cada operação
  * que existe no controller.
  */
@@ -77,10 +77,10 @@ describe('HttpTemplatesService — contratos HTTP', () => {
   });
 
   describe('list()', () => {
-    it('emite GET para /api/v1/templates', () => {
+    it('emite GET para /api/v1/inspection-templates', () => {
       service.list().subscribe();
 
-      const req = backend.expectOne((r) => r.url === '/api/v1/templates');
+      const req = backend.expectOne((r) => r.url === '/api/v1/inspection-templates');
       expect(req.request.method).toBe('GET');
       req.flush(FAKE_PAGE);
     });
@@ -88,7 +88,7 @@ describe('HttpTemplatesService — contratos HTTP', () => {
     it('encaminha os filtros como query params', () => {
       service.list({ category: 'Segurança', status: 'ACTIVE' }).subscribe();
 
-      const req = backend.expectOne((r) => r.url === '/api/v1/templates');
+      const req = backend.expectOne((r) => r.url === '/api/v1/inspection-templates');
       expect(req.request.params.get('category')).toBe('Segurança');
       expect(req.request.params.get('status')).toBe('ACTIVE');
       req.flush(FAKE_PAGE);
@@ -96,10 +96,10 @@ describe('HttpTemplatesService — contratos HTTP', () => {
   });
 
   describe('get(id)', () => {
-    it('emite GET para /api/v1/templates/{id}', () => {
+    it('emite GET para /api/v1/inspection-templates/{id}', () => {
       service.get('tpl-1').subscribe();
 
-      const req = backend.expectOne('/api/v1/templates/tpl-1');
+      const req = backend.expectOne('/api/v1/inspection-templates/tpl-1');
       expect(req.request.method).toBe('GET');
       req.flush(FAKE_TEMPLATE);
     });

@@ -88,7 +88,8 @@ export function toChecklistValue(response: InspectionResponse | undefined): Chec
   if (!response) return {};
 
   return {
-    valueText: response.valueText ?? null,
+    // SINGLE_CHOICE volta do servidor em valueChoice; o campo da tela edita valueText.
+    valueText: response.valueChoice ?? response.valueText ?? null,
     valueNumber: response.valueNumber ?? null,
     valueBoolean: response.valueBoolean ?? null,
     valueDate: response.valueDate ?? null,

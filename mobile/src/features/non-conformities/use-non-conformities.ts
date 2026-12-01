@@ -35,7 +35,7 @@ export interface UseNonConformitiesResult {
 }
 
 /** Grava a NC no outbox; o payload segue `NonConformitySyncPayload` do backend. */
-async function queueNonConformity(item: NonConformity): Promise<string> {
+export async function queueNonConformity(item: NonConformity): Promise<string> {
   const operationId = randomUUID();
   await upsertOutboxEntry({
     id: operationId,

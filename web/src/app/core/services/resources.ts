@@ -358,10 +358,10 @@ export class HttpTemplatesService extends TemplatesService {
   }
 
   list(query: PageQuery<TemplateFilters> = {}) {
-    return this.api.getPage<InspectionTemplate, TemplateFilters>('/templates', query);
+    return this.api.getPage<InspectionTemplate, TemplateFilters>('/inspection-templates', query);
   }
   get(id: Uuid) {
-    return this.api.get<InspectionTemplate>(`/templates/${id}`);
+    return this.api.get<InspectionTemplate>(`/inspection-templates/${id}`);
   }
   update(id: Uuid, input: Partial<InspectionTemplate>) {
     return this.api.put<InspectionTemplate>(`/inspection-templates/${id}`, input);

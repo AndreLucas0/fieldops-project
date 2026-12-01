@@ -1,5 +1,26 @@
 # Relatório de testes
 
+## Integração completa (INT-FULL) em 1º de dezembro de 2026
+
+Branch `task/int-full-20261201`. Stack real local: PostgreSQL 16 e s3mock via Compose, API no
+perfil `local` com `db/seed.sql`, Angular com proxy.
+
+| Componente | Comando | Resultado |
+|---|---|---|
+| Backend unitários | `./mvnw test` | 56/56 |
+| Backend integração | `./mvnw verify` (failsafe, Testcontainers) | 315/315 |
+| Web unitários | `npm test` | 335/335 (40 arquivos) |
+| Web build | `npx ng build` | OK |
+| Web E2E (API real) | `npm run e2e` (Playwright, Chromium) | 24/24, em duas execuções |
+| Mobile | `npm test` | 445/445 (+1 suíte opt-in) |
+| Mobile sync × API real | `FIELDOPS_REAL_API=1 npx jest __tests__/integration/sync-real-api.test.ts` | 1/1 (6 etapas) |
+| Cenário HTTP | `node backend/scripts/smoke-release.mjs` | aprovado |
+
+Falhas encontradas e corrigidas: sincronização de NC do mobile rejeitada (`createdAtDevice`), URL
+assinada inalcançável no perfil local, filtro da auditoria inoperante, página em branco em rota
+proibida, seletores limitados a 100 registros e rótulos de status divergentes no detalhe. Detalhes em
+`project-state/progress.md`. Sem validação nesta rodada: aparelho Android físico e AWS.
+
 ## Branch de retomada em 26 de novembro de 2026
 
 Base `64b8b0a` e Docker Desktop Linux 27.4.0, Node 22.19.0 e Java 21.0.11.

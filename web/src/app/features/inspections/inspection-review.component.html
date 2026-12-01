@@ -139,7 +139,9 @@
                   <div class="response-content">
                     <span class="info-label">Resposta registrada</span>
 
-                    @if (response.valueText !== null && response.valueText !== undefined) {
+                    @if (response.valueChoice) {
+                      <p>{{ response.valueChoice }}</p>
+                    } @else if (response.valueText !== null && response.valueText !== undefined) {
                       <p>{{ response.valueText }}</p>
                     } @else if (
                       response.valueNumber !== null && response.valueNumber !== undefined

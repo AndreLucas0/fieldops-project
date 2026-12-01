@@ -8,6 +8,7 @@ import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.S3Configuration;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
@@ -32,7 +33,8 @@ public class S3EvidenceStorageClient implements EvidenceStorageClient {
             var credentialsProvider = StaticCredentialsProvider.create(
                 AwsBasicCredentials.create(properties.getAccessKey(), properties.getSecretKey()));
             clientBuilder.endpointOverride(endpoint).credentialsProvider(credentialsProvider).forcePathStyle(true);
-            presignerBuilder.endpointOverride(endpoint).credentialsProvider(credentialsProvider);
+            presignerBuilder.endpointOverride(endpoint).credentialsProvider(credentialsProvider)
+                .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build());
         }
 
         this.s3Client = clientBuilder.build();

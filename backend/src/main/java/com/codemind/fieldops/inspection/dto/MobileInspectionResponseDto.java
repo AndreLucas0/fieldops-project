@@ -18,6 +18,7 @@ public record MobileInspectionResponseDto(
     BigDecimal valueNumber,
     Boolean valueBoolean,
     LocalDate valueDate,
+    String valueChoice,
     String observation,
     String conformity,
     UUID answeredBy,

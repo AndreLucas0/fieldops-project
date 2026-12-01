@@ -581,6 +581,33 @@ class SyncPushControllerIT {
         assertThat(nonConformityRepository.findById(existing.getId()).orElseThrow().getTitle()).isEqualTo("Approved NC");
     }
 
+    @Test
+    @DisplayName("NonConformityCreateRequest - NC do app com createdAtDevice é aplicada e guarda a data do aparelho")
+    void nonConformityPushedByTheAppWithCreatedAtDeviceIsApplied() {
+        // Payload exato de mobile/src/features/non-conformities/use-non-conformities.ts (openapi exige createdAtDevice).
+        String ncId = UUID.randomUUID().toString();
+        String body = """
+            {
+              "deviceId": "%s",
+              "operations": [
+                {"operationId": "%s", "entityType": "NON_CONFORMITY", "entityId": "%s", "operationType": "UPSERT",
+                 "baseVersion": 0,
+                 "payload": {"inspectionId": "%s", "title": "Vazamento", "description": "Óleo no piso",
+                             "severity": "HIGH", "snapshotId": null, "createdAtDevice": "2026-08-26T10:05:00Z"}}
+              ]
+            }""".formatted(UUID.randomUUID(), UUID.randomUUID(), ncId, draftInspection.getId());
+
+        assertThat(mvc.post().uri("/mobile/sync/push")
+            .header("Authorization", bearer(technicianToken))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(body))
+            .hasStatusOk()
+            .bodyJson()
+            .extractingPath("$.results[0].status").asString().isEqualTo("APPLIED");
+        assertThat(nonConformityRepository.findById(UUID.fromString(ncId)).orElseThrow().getCreatedAtDevice())
+            .isEqualTo(java.time.Instant.parse("2026-08-26T10:05:00Z"));
+    }
+
     // ---- RN-070: a failing operation never breaks the batch ----
 
     @Test

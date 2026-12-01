@@ -1,5 +1,103 @@
 # FieldOps — Current Progress
 
+## INT-FULL — Integração completa (2026-12-01)
+
+Branch `task/int-full-20261201`, criada a partir de `origin/develop` (`14838d4`).
+A auditoria por código mostrou que a integração de 26/11 já cobre quase tudo:
+os mocks só ficam ativos nas suítes de teste, o mobile usa apenas caminhos do
+OpenAPI, o outbox cobre os quatro tipos e `GET /mobile/sync/pull` está consumido.
+`pending-mobile.md` e `pending-web.md` (outubro) estavam desatualizados.
+
+Implementado (TDD):
+- **G1 `valueChoice`**: respostas SINGLE_CHOICE eram gravadas, mas não voltavam
+  em `MobileInspectionResponseDto`, usado nos detalhes mobile e administrativo.
+  Campo adicionado ao DTO, ao OpenAPI (`InspectionResponse` e `InspectionResponseUpsertRequest`)
+  e ao `shared/`. O mobile (`toChecklistValue`) e a revisão web (FE-W21) passaram a exibi-lo.
+- **G7 RN-029**: a API exige justificativa de cancelamento com ≥10 caracteres
+  (sem contar espaços nas pontas), igual ao web. OpenAPI `minLength: 10`.
+- **G4**: o web usa `/inspection-templates` (documentado) em vez do alias `/templates`.
+- **G3**: `POST /inspections/{id}/responses:batch` marcado `x-implementation-status: not-implemented` no OpenAPI.
+- Verificado sem mudança: G2 (o mobile busca nomes por GET com cache; TECHNICIAN tem acesso),
+  G5 (FE-W21 recebe `reviews` no detalhe administrativo).
+- `.claude/agents/` (`fieldops-integrator`, `fieldops-qa`) e `.claude/settings.local.json` (não versionado).
+
+Testes: web `ng test` **328/328** (38 arquivos), `ng build` OK (avisos de orçamento SCSS
+preexistentes); mobile Jest **445/445** (37 suítes), `tsc --noEmit` sem erros.
+Vermelho confirmado antes da correção nos testes de web e mobile.
+**Não executado:** backend `./mvnw test`/`verify` (`CancelInspectionRequestTest`,
+`InspectionSchedulingControllerIT`, `MobileInspectionControllerIT#getMobileInspectionDetailExposesSingleChoiceValue`)
+e E2E Playwright (P3). Motivo: esta máquina não tem JDK nem Docker/PostgreSQL (limitação de ambiente).
+
+Não implementado (intencional): RN-005 SUPERVISOR-SCOPE (decisão do dono: fora do escopo).
+
+### INT-FULL — retomada concluída (2026-12-01, após o reboot)
+
+O ponto de retomada abaixo foi executado e fica como histórico.
+
+Ambiente: WSL 3.0.5 (WSL2), Docker Engine 29.10.1, JDK 21.0.13 e Compose com `db` e
+`evidence-storage` saudáveis. API real em `:8090` (perfil local, V1–V14, `db/seed.sql`) e
+Angular em `:4200` (`--configuration api`).
+
+Falhas de integração encontradas e corrigidas (TDD, vermelho confirmado em todas):
+1. **NC do mobile nunca sincronizava**: o app envia `createdAtDevice`, campo exigido pelo OpenAPI,
+   e `NonConformitySyncPayload` rejeitava com `SYNC_INVALID_PAYLOAD`. O campo foi adicionado ao payload
+   de sync e ao `NonConformityCreateRequest` e passou a ser persistido. Teste:
+   `SyncPushControllerIT#nonConformityPushedByTheAppWithCreatedAtDeviceIsApplied`.
+2. **URL assinada de evidência inalcançável no perfil local**: o assinador S3 gerava
+   `fieldops-evidence.localhost` (virtual-host), enquanto o cliente usava path-style. Passou a usar
+   path-style quando há endpoint explícito; o perfil prod não muda. O smoke HTTP falhava e agora passa.
+   Teste: `S3EvidenceStorageClientTest`.
+3. **Filtro da Auditoria (FE-W23) nunca funcionou**: `<form (ngSubmit)>` sem `[formGroup]` fazia o
+   envio nativo recarregar a página sem filtros. Corrigido com `FormGroup`. Teste: `audit-overview.component.spec.ts`.
+4. **Página em branco em rota proibida por link direto ou F5**: a guarda cancelava a primeira navegação.
+   Agora leva ao `/dashboard` e mostra "Acesso negado." depois da navegação. Teste: `auth.guard.spec.ts`.
+5. **Seletores com no máximo 100 registros**: o helper `core/http/fetch-all-pages.ts` percorre as páginas,
+   porque o contrato limita `size` a 100, e é usado só nos seletores (criação de inspeção, local, equipamento e filtro do catálogo).
+6. **Detalhe da inspeção (FE-W20) com rótulos próprios**: mostrava SUBMITTED como "Aguardando revisão",
+   e não "Enviada" (`telas-frontend.md` §17.1). Passou a usar `status-catalog.ts`.
+
+Validação final:
+- backend `./mvnw test` **56/56**; IT (failsafe) **315/315**.
+- web `ng test` **335/335** (40 arquivos); `ng build` OK, com avisos de orçamento SCSS preexistentes.
+- **E2E Playwright 24/24** contra a API real, executado duas vezes. Cobre autenticação, permissões, cadastros,
+  equipamento com QR, modelo, agendamento, execução do técnico via API, revisão, aprovação,
+  reprovação, cancelamento RN-029 e auditoria.
+- mobile Jest **445/445** (+1 suíte opt-in pulada); `tsc --noEmit` limpo.
+- **Sync offline mobile contra a API real**: `FIELDOPS_REAL_API=1 npx jest __tests__/integration/sync-real-api.test.ts`
+  com o código do app (outbox, `queueNonConformity`, `queueEvidence`, `syncPendingIfOnline`, `refreshOfflineData`).
+  Cobre download, 8 operações offline sem HTTP, sync com SUBMITTED, `valueChoice`, NC e evidência, reenvio
+  idempotente (RN-068), isolamento de falha (RN-070) e pull com APPROVED.
+- `node backend/scripts/smoke-release.mjs`: fluxo HTTP completo aprovado.
+
+Não validado (limitação): aparelho Android físico (câmera, GPS, SQLite nativo e reconexão real) e deploy AWS.
+
+### INT-FULL — ponto de retomada (2026-12-01, antes de reiniciar o Windows)
+
+Feito nesta etapa (não commitado; tudo em disco na branch `task/int-full-20261201`):
+- `git config --local` com LucasIanovski / ianovskilucas@gmail.com.
+- JDK 21 instalado: `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot`
+  (JAVA_HOME da máquina; abrir terminal novo). `./mvnw test`: **55/55**. O RN-029 falhou
+  sem a correção e passou com ela.
+- Docker Desktop 4.101 e WSL 3.0.5 instalados. O engine depende do **reboot pendente**
+  (CBS RebootPending), porque a Plataforma de Máquina Virtual só ativa depois dele. O backend Hyper-V não é aceito nesta versão.
+- `.env` criado a partir de `.env.example` (ignorado pelo git). `.mcp.json` com Playwright MCP
+  `@playwright/mcp@0.0.85` (excluído via `.git/info/exclude`, junto com settings.local, web/.angular,
+  test-results e playwright-report).
+- `@playwright/test@1.65.1` (devDependency do web) e Chromium instalados. Suíte E2E escrita e
+  com tipos verificados, mas ainda **não executada**: `web/playwright.config.ts`, `web/e2e/*.e2e.ts`
+  (24 testes: auth 8, permissões 5, fluxo completo 11), `npm run e2e`.
+- `responses:batch`: decisão de não implementar (decisions.md 2026-12-01) e nota em `docs/api-rest.md` §12.11.
+
+Próximos passos após o reboot:
+1. Abrir o Docker Desktop. `docker compose up -d db evidence-storage`.
+2. `cd backend && ./mvnw verify` (inclui os IT novos de G1/G7).
+3. Subir a API (README §2: perfil local, variáveis do .env, porta 8090), carregar `db/seed.sql`
+   e rodar `cd web && npm run start:api`. Depois, `npm run e2e` (cwd com `C:/` maiúsculo).
+4. Achados do autor do E2E a verificar: deep link/F5 em rota proibida deixa a página em branco;
+   os seletores de cliente/equipamento carregam só 100 registros.
+5. Revisar o diff, commitar e atualizar o relatório.
+
+
 ## Retomada de 26 de novembro de 2026
 
 Workspace e raiz Git confirmados em `C:\Users\Lucas\Documents\fieldops-project`.

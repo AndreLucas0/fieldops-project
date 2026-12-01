@@ -47,6 +47,8 @@ describe('authGuard', () => {
     });
     store = TestBed.inject(AuthStore);
     router = TestBed.inject(Router);
+    // Por padrão, navegação dentro da aplicação já iniciada; a navegação inicial tem teste próprio.
+    router.navigated = true;
     avisos = [];
     TestBed.inject(NotificationService).notifications$.subscribe((aviso) => avisos.push(aviso));
   }
@@ -84,6 +86,19 @@ describe('authGuard', () => {
     const resultado = run('/users');
 
     expect(resultado).toBe(false);
+    expect(avisos).toEqual([{ tone: 'error', message: ACCESS_DENIED_MESSAGE, requestId: undefined }]);
+  });
+
+  it('leva ao painel quem abre direto (link ou F5) uma rota sem permissão, sem página em branco', async () => {
+    router.navigated = false;
+    store.setSession(buildSession('SUPERVISOR'));
+
+    const resultado = run('/users');
+
+    expect(resultado).toEqual(router.createUrlTree(['/dashboard']));
+    // O aviso só sai depois que a navegação termina, quando o shell já escuta.
+    expect(avisos).toEqual([]);
+    await router.navigateByUrl('/');
     expect(avisos).toEqual([{ tone: 'error', message: ACCESS_DENIED_MESSAGE, requestId: undefined }]);
   });
 

@@ -60,7 +60,10 @@ technologies beyond what is listed here without re-verifying.
 - Offline-first: `expo-sqlite` outbox is **implemented** as of BF-007 — see
   `mobile/src/services/local-db.ts`, `sync-service.ts` and
   `mobile/src/features/sync/`. Supersedes the 2026-09-22 note that said
-  SQLite was only a documented target. Current limit: the outbox covers only
+  SQLite was only a documented target. **SUPERSEDED 2026-12-01 (INT-FULL):** the outbox
+  covers INSPECTION, INSPECTION_RESPONSE, NON_CONFORMITY and EVIDENCE, and
+  `GET /mobile/sync/pull` is consumed (`offline-data.ts`) — verified against the real API
+  by `mobile/__tests__/integration/sync-real-api.test.ts`. Original note: the outbox covers only
   `INSPECTION_RESPONSE`; INSPECTION/NON_CONFORMITY/EVIDENCE still call the API
   directly, and `GET /mobile/sync/pull` is not implemented (see
   `project-state/pending-features.md`, OFFLINE-FIRST-REPLAN).
@@ -197,9 +200,9 @@ Validation should include, when applicable:
 - build validation.
 
 Known validation commands (confirmed from `package.json`/`pom.xml`/README):
-- Backend: `./mvnw test` (unit, **50 tests** verified 2026-10-20), `./mvnw verify` (adds `*IT.java` via failsafe; **304 integration tests, BUILD SUCCESS** verified 2026-10-20 after CORS-ANY-ORIGIN-LOCAL — uses Testcontainers, requires Docker).
-- Web: `npm test` (Vitest, **208 tests / 18 suites** verified 2026-10-20), `npm run typecheck` if present, `npx ng build` for production build.
-- Mobile: `npm test` (Jest, **444 tests / 37 suites** verified 2026-10-21 after EVIDENCE-EXPO-FETCH; typecheck/lint have pre-existing errors — see MOBILE-PREEXISTING-CHECKS), `npm run typecheck`, `npm run lint`.
+- Backend: `./mvnw test` (unit, **56 tests** verified 2026-12-01), `./mvnw verify` (adds `*IT.java` via failsafe; **315 integration tests** verified 2026-12-01 — Testcontainers, requires Docker; while the API jar is running on Windows use `./mvnw test failsafe:integration-test failsafe:verify` to avoid the locked jar).
+- Web: `npm test` (Vitest, **335 tests / 40 files** verified 2026-12-01), `npm run e2e` (Playwright, **24 E2E** against the real API: API on :8090 with seed + `npm run start:api`), `npm run typecheck` if present, `npx ng build` for production build.
+- Mobile: `npm test` (Jest, **445 tests / 37 suites** + 1 opt-in suite verified 2026-12-01; real-API offline sync: `FIELDOPS_REAL_API=1 npx jest __tests__/integration/sync-real-api.test.ts`; `tsc --noEmit` clean on 2026-12-01 — earlier pre-existing errors no longer reproduce), `npm run typecheck`, `npm run lint`.
 
 When some validation cannot be executed:
 - record the command;
@@ -234,6 +237,15 @@ Record only limitations actually observed in the project/session. Confirmed so f
 - Mobile web preview (`npx expo start --web`) is dev-only and does not
   reliably exercise camera/QR/date-picker/GPS/SecureStore behavior
   (`ESTADO-DO-PROJETO.md` §9).
+- ~~2026-12-01 (manhã, this machine): no JDK and no Docker/PostgreSQL installed~~ —
+  **SUPERSEDED 2026-12-01 (tarde):** Temurin JDK 21.0.13 (`JAVA_HOME`), WSL 3.0.5 and
+  Docker Desktop (engine 29.10.1, WSL2 backend — Hyper-V backend is not accepted by this
+  version) are installed; enabling the Virtual Machine Platform required a Windows reboot.
+  Docker CLI lives in `C:\Program Files\Docker\Docker\resources\bin` (add to PATH in Git Bash).
+  Python is still absent.
+- 2026-12-01: web Vitest fails every suite with "Vitest failed to find the runner"
+  when the shell cwd uses a lowercase drive (`c:/...`, as VS Code passes it). Run
+  web tests from `C:/Users/...` (uppercase drive) — e.g. `cd "C:/Users/Lucas/Desktop/fieldops-project/web"`.
 - This session's environment is Windows (win32) with PowerShell as the
   primary shell; Bash (Git Bash) is also available. Prefer POSIX-style
   commands via the Bash tool for cross-platform scripts already used in this

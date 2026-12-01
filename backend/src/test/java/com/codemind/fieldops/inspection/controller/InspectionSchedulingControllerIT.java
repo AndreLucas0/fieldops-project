@@ -418,7 +418,7 @@ class InspectionSchedulingControllerIT {
             .contentType(MediaType.APPLICATION_JSON))
             .hasStatus(HttpStatus.BAD_REQUEST);
 
-        for (String invalidPayload : new String[] {"{}", "{\"reason\":\"   \"}",
+        for (String invalidPayload : new String[] {"{}", "{\"reason\":\"   \"}", "{\"reason\":\"  curta  \"}",
             "{\"reason\":\"" + "a".repeat(501) + "\"}"}) {
             assertThat(mvc.post().uri("/inspections/" + id + "/cancel").header("Authorization", bearer(adminToken))
                 .contentType(MediaType.APPLICATION_JSON).content(invalidPayload))

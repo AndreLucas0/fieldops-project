@@ -108,6 +108,23 @@ describe('Revisão — RN-079/080/082', () => {
     expect(text).not.toContain('Resposta sem valor informado');
   });
 
+  it('mostra a opção escolhida em itens de escolha única', () => {
+    const { fixture } = setup();
+    const component = fixture.componentInstance as unknown as {
+      inspection: { set(value: unknown): void };
+    };
+    component.inspection.set({
+      id: 'i1',
+      status: 'SUBMITTED',
+      items: [{ id: 'item1', itemTitle: 'Estado', sectionTitle: 'Geral', required: true }],
+      responses: [{ inspectionItemId: 'item1', valueText: null, valueChoice: 'OPCAO_B' }],
+    });
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent!;
+    expect(text).toContain('OPCAO_B');
+    expect(text).not.toContain('Resposta sem valor informado');
+  });
+
   it('continua bloqueando novo envio enquanto atualiza os dados após a transição', () => {
     const { service, component } = setup();
     const refresh = new Subject();

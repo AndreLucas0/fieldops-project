@@ -318,7 +318,8 @@ public class SynchronizationService {
         }
 
         NonConformityCreateRequest createRequest = new NonConformityCreateRequest(payload.title(),
-            payload.description(), payload.severity(), payload.snapshotId(), payload.responseId());
+            payload.description(), payload.severity(), payload.snapshotId(), payload.responseId(),
+            payload.createdAtDevice());
         NonConformity created =
             nonConformityService.create(nonConformityId, payload.inspectionId(), userId, createRequest);
         return Outcome.applied(created.getVersion());

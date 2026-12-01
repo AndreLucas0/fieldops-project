@@ -28,6 +28,7 @@ import type {
   NonConformity,
   User,
 } from '../../core/models/domain';
+import { fetchAllPages } from '../../core/http/fetch-all-pages';
 import { emptyPage, type Page, type PageParams, type Sort } from '../../core/models/page.model';
 import {
   ClientsService,
@@ -1000,14 +1001,13 @@ export class CatalogListComponent {
 
   private loadInspectionChoices(): void {
     const requestId = ++this.inspectionChoicesRequestId;
-    this.inspections
-      .list({ page: 0, size: 100 })
+    fetchAllPages((page) => this.inspections.list({ page, size: 100 }))
       .pipe(
-        catchError(() => of(emptyPage<Inspection>(100))),
+        catchError(() => of([] as Inspection[])),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((page) => {
-        if (requestId === this.inspectionChoicesRequestId) this.inspectionChoices.set(page.content);
+      .subscribe((items) => {
+        if (requestId === this.inspectionChoicesRequestId) this.inspectionChoices.set(items);
       });
   }
 

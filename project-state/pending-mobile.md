@@ -1,5 +1,7 @@
 # Mobile — Inventário de Telas e Status de Integração
 
+> **Superseded em parte (2026-12-01, INT-FULL):** o outbox cobre INSPECTION/INSPECTION_RESPONSE/NON_CONFORMITY/EVIDENCE e o pull está integrado; F7, F8 e F13 foram resolvidos. Estado atual em `progress.md` › INT-FULL.
+
 **Data:** 2026-10-14 (atualizado — auditoria documental)
 **Branch analisada:** `main` (HEAD após SYNC-FE-M04-FULL/SYNC-OUTBOX-SCHEMA/SYNC-METADATA/F10, não commitados)
 **Tipo:** inventário atualizado em 2026-10-14 com base em evidências de código e testes (373/373 mobile GREEN)

@@ -213,6 +213,8 @@ export interface InspectionResponse {
   valueNumber?: number | null;
   valueBoolean?: boolean | null;
   valueDate?: IsoDate | null;
+  /** Opção escolhida em itens SINGLE_CHOICE (o sync grava a escolha aqui, não em `valueText`). */
+  valueChoice?: string | null;
   valueJson?: JsonObject | null;
   observation?: string | null;
   conformity?: Conformity;

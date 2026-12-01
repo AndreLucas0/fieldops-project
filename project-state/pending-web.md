@@ -1,5 +1,7 @@
 # Web — Inventário de Telas e Status de Integração
 
+> **Superseded em parte (2026-12-01, INT-FULL):** o outbox cobre INSPECTION/INSPECTION_RESPONSE/NON_CONFORMITY/EVIDENCE e o pull está integrado; F7, F8 e F13 foram resolvidos. Estado atual em `progress.md` › INT-FULL.
+
 ## Retomada de 26 de novembro de 2026
 
 O catálogo oficial verificado é [FE-W01 a FE-W23](../docs/telas-frontend.md).

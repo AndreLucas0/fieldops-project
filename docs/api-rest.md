@@ -236,6 +236,8 @@ PUT  /api/v1/inspections/{inspectionId}/responses/{responseId}
 POST /api/v1/inspections/{inspectionId}/responses:batch
 ```
 
+> **`responses:batch` não implementado (2026-12-01).** O envio em lote do mobile usa `POST /mobile/sync/push` (PBI-051, RN-068 a RN-070). Ver `project-state/decisions.md`.
+
 ### Exemplo de resposta do checklist
 
 ```json

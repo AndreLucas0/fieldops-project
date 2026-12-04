@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -20,7 +20,7 @@ type AuditEntry = Pick<AuditEvent, 'id' | 'inspectionId' | 'actorId' | 'action' 
     MatInputModule, ReactiveFormsModule],
   template: `
     <app-page-header title="Auditoria" subtitle="Consulte eventos do sistema e abra o histórico da inspeção relacionada." />
-    <form class="filters" (ngSubmit)="filter()">
+    <form class="filters" [formGroup]="filterForm" (ngSubmit)="filter()">
       <mat-form-field appearance="outline">
         <mat-label>Ação</mat-label>
         <input matInput [formControl]="action" maxlength="100" placeholder="INSPECTION_APPROVED" />
@@ -52,6 +52,8 @@ export class AuditOverviewComponent {
 
   protected readonly action = new FormControl('', { nonNullable: true });
   protected readonly inspectionId = new FormControl('', { nonNullable: true });
+  /** Sem a diretiva de formulário o envio seria nativo: recarregaria a página e perderia os filtros. */
+  protected readonly filterForm = new FormGroup({ action: this.action, inspectionId: this.inspectionId });
   protected readonly data = signal<Page<AuditEntry>>(emptyPage());
   protected readonly loading = signal(false);
   protected readonly error = signal<ApiError | null>(null);

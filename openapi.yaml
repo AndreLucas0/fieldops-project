@@ -1840,6 +1840,10 @@ paths:
       operationId: batchUpsertInspectionResponses
       tags: [Responses]
       summary: Registrar respostas em lote (uso típico pela sincronização)
+      x-implementation-status: not-implemented
+      description: |
+        Não implementado na API (verificado em 2026-12-01: nenhum controller atende esta rota).
+        O mobile envia respostas em lote por `POST /mobile/sync/push`.
       parameters:
         - $ref: '#/components/parameters/InspectionIdParam'
       requestBody:
@@ -2950,9 +2954,9 @@ components:
       properties:
         reason:
           type: string
-          minLength: 1
+          minLength: 10
           maxLength: 500
-          description: Justificativa com ao menos um caractere que não seja espaço em branco.
+          description: Justificativa (RN-029) com ao menos 10 caracteres, desconsiderando espaços nas pontas.
       required: [reason]
 
     StartInspectionRequest:
@@ -3068,6 +3072,7 @@ components:
         valueNumber: { type: number, format: double, nullable: true }
         valueBoolean: { type: boolean, nullable: true }
         valueDate: { type: string, format: date, nullable: true }
+        valueChoice: { type: string, maxLength: 200, nullable: true, description: Opção escolhida em itens SINGLE_CHOICE. }
         valueJson:
           type: object
           nullable: true
@@ -3094,6 +3099,7 @@ components:
         valueNumber: { type: number, format: double, nullable: true }
         valueBoolean: { type: boolean, nullable: true }
         valueDate: { type: string, format: date, nullable: true }
+        valueChoice: { type: string, maxLength: 200, nullable: true, description: Opção escolhida em itens SINGLE_CHOICE. }
         valueJson:
           type: object
           nullable: true

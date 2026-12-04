@@ -22,6 +22,7 @@ import {
   UsersService,
   type InspectionAssignee,
 } from '../../core/services/resources';
+import { fetchAllPages } from '../../core/http/fetch-all-pages';
 import { PageHeaderComponent } from '../../shared/components';
 
 @Component({
@@ -379,20 +380,18 @@ export class InspectionCreateComponent {
 
   private loadInitialData(): void {
     forkJoin({
-      clients: this.clientsService.list({ page: 0, size: 100, status: 'ACTIVE' }),
-      technicians: this.usersService.listInspectionAssignees('TECHNICIAN', {
-        page: 0,
-        size: 100,
-      }),
-      supervisors: this.usersService.listInspectionAssignees('SUPERVISOR', {
-        page: 0,
-        size: 100,
-      }),
-      templates: this.templatesService.list({
-        page: 0,
-        size: 100,
-        status: 'ACTIVE',
-      }),
+      clients: fetchAllPages((page) =>
+        this.clientsService.list({ page, size: 100, status: 'ACTIVE' }),
+      ),
+      technicians: fetchAllPages((page) =>
+        this.usersService.listInspectionAssignees('TECHNICIAN', { page, size: 100 }),
+      ),
+      supervisors: fetchAllPages((page) =>
+        this.usersService.listInspectionAssignees('SUPERVISOR', { page, size: 100 }),
+      ),
+      templates: fetchAllPages((page) =>
+        this.templatesService.list({ page, size: 100, status: 'ACTIVE' }),
+      ),
     })
       .pipe(
         catchError(() => {
@@ -405,10 +404,10 @@ export class InspectionCreateComponent {
       .subscribe((result) => {
         if (!result) return;
 
-        this.clients.set(result.clients.content);
-        this.technicians.set(result.technicians.content);
-        this.supervisors.set(result.supervisors.content);
-        this.templates.set(result.templates.content);
+        this.clients.set(result.clients);
+        this.technicians.set(result.technicians);
+        this.supervisors.set(result.supervisors);
+        this.templates.set(result.templates);
 
         const currentUser = this.auth.user();
         if (currentUser?.role === 'SUPERVISOR') {
@@ -424,13 +423,12 @@ export class InspectionCreateComponent {
 
     if (!id) return;
 
-    this.templatesService
-      .listVersions(id, { page: 0, size: 100 })
+    fetchAllPages((page) => this.templatesService.listVersions(id, { page, size: 100 }))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (page) => {
+        next: (versions) => {
           if (request !== this.templateRequest) return;
-          const published = page.content.find(
+          const published = versions.find(
             (version) => version.activeForNewInspections === true,
           );
 
@@ -465,8 +463,7 @@ export class InspectionCreateComponent {
     if (!id) return;
 
     this.loadingSites.set(true);
-    this.sitesService
-      .listByClient(id, { page: 0, size: 100 })
+    fetchAllPages((page) => this.sitesService.listByClient(id, { page, size: 100 }))
       .pipe(
         catchError(() => {
           if (request === this.clientRequest)
@@ -478,9 +475,9 @@ export class InspectionCreateComponent {
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((page) => {
-        if (page && request === this.clientRequest) {
-          this.sites.set(page.content.filter((site) => site.status === 'ACTIVE'));
+      .subscribe((sites) => {
+        if (sites && request === this.clientRequest) {
+          this.sites.set(sites.filter((site) => site.status === 'ACTIVE'));
         }
       });
   }
@@ -495,8 +492,9 @@ export class InspectionCreateComponent {
     if (!id) return;
 
     this.loadingEquipment.set(true);
-    this.equipmentService
-      .listBySite(id, { page: 0, size: 100, status: 'ACTIVE' })
+    fetchAllPages((page) =>
+      this.equipmentService.listBySite(id, { page, size: 100, status: 'ACTIVE' }),
+    )
       .pipe(
         catchError(() => {
           if (request === this.siteRequest)
@@ -508,8 +506,8 @@ export class InspectionCreateComponent {
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((page) => {
-        if (page && request === this.siteRequest) this.equipmentOptions.set(page.content);
+      .subscribe((equipment) => {
+        if (equipment && request === this.siteRequest) this.equipmentOptions.set(equipment);
       });
   }
 

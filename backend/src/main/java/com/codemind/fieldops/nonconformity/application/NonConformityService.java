@@ -107,6 +107,7 @@ public class NonConformityService {
             .title(request.title())
             .description(request.description())
             .severity(request.severity())
+            .createdAtDevice(request.createdAtDevice())
             .status(NonConformityStatus.OPEN)
             .build();
 

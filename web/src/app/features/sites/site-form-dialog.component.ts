@@ -15,6 +15,7 @@ import {
   type Client,
   type InspectionSite,
 } from '../../core';
+import { fetchAllPages } from '../../core/http/fetch-all-pages';
 import { SitesService } from '../../core/services/resources';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { FormFieldErrorComponent } from '../../shared/components';
@@ -239,21 +240,20 @@ export class SiteFormDialogComponent {
 
   private loadActiveClients(): void {
     this.loadingClients.set(true);
-    this.clientsService
-      .list({ page: 0, size: 100, status: 'ACTIVE' })
+    fetchAllPages((page) => this.clientsService.list({ page, size: 100, status: 'ACTIVE' }))
       .pipe(
         catchError((thrown: unknown) => {
           this.notifications.error(
             isApiError(thrown) ? thrown.userMessage : 'Não foi possível carregar os clientes.',
           );
-          return of({ content: [], totalElements: 0, totalPages: 0, page: 0, size: 100 });
+          return of([] as Client[]);
         }),
         finalize(() => this.loadingClients.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((page) => {
-        this.clients.set(page.content);
-        if (page.content.length === 0)
+      .subscribe((clients) => {
+        this.clients.set(clients);
+        if (clients.length === 0)
           this.notifications.info('Cadastre um cliente ativo antes de criar um local.');
       });
   }

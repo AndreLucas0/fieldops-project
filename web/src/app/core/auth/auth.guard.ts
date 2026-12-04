@@ -1,5 +1,7 @@
 import { InjectionToken, inject } from '@angular/core';
+import { filter, take } from 'rxjs';
 import {
+  NavigationEnd,
   Router,
   type ActivatedRouteSnapshot,
   type CanActivateChildFn,
@@ -35,6 +37,9 @@ export const FORBIDDEN_REDIRECT_URL = new InjectionToken<string | null>('FORBIDD
 });
 
 export const ACCESS_DENIED_MESSAGE = 'Acesso negado.';
+
+/** Destino de quem chega sem permissão por link direto ou recarga. */
+const HOME_ROUTE = '/dashboard';
 
 /**
  * Perfis exigidos por uma rota. Declarar em `data.roles` sobrepõe o mapa de
@@ -91,10 +96,26 @@ function check(url: string, declaredRoles: readonly UserRole[] | undefined): boo
   }
 
   // Autenticado, porém sem perfil para a rota: não revela o recurso (§5.2).
-  notifications.error(ACCESS_DENIED_MESSAGE);
-
   const forbiddenUrl = inject(FORBIDDEN_REDIRECT_URL);
-  return forbiddenUrl ? router.createUrlTree([forbiddenUrl]) : false;
+  if (forbiddenUrl) {
+    notifications.error(ACCESS_DENIED_MESSAGE);
+    return router.createUrlTree([forbiddenUrl]);
+  }
+
+  // Link direto ou F5: cancelar a primeira navegação deixaria a página em branco,
+  // sem o shell que exibe o aviso. Leva ao painel e avisa quando a navegação termina.
+  if (!router.navigated && canAccessRoute(HOME_ROUTE, role)) {
+    router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        take(1),
+      )
+      .subscribe(() => notifications.error(ACCESS_DENIED_MESSAGE));
+    return router.createUrlTree([HOME_ROUTE]);
+  }
+
+  notifications.error(ACCESS_DENIED_MESSAGE);
+  return false;
 }
 
 /**

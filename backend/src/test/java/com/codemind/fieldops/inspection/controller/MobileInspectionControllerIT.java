@@ -340,6 +340,26 @@ class MobileInspectionControllerIT {
     }
 
     @Test
+    void getMobileInspectionDetailExposesSingleChoiceValue() {
+        // O mobile envia SINGLE_CHOICE em valueChoice (sync push); o detalhe precisa devolvê-lo.
+        InspectionResponse response = InspectionResponse.builder()
+            .id(UUID.randomUUID())
+            .inspection(technicianInspection)
+            .snapshot(technicianSnapshot)
+            .respondedBy(technicianUser)
+            .valueChoice("OPCAO_B")
+            .build();
+        inspectionResponseRepository.save(response);
+
+        assertThat(mvc.get().uri("/mobile/inspections/" + technicianInspection.getId())
+            .header("Authorization", bearer(technicianToken)))
+            .hasStatusOk()
+            .bodyJson()
+            .extractingPath("$.responses[0].valueChoice").asString()
+            .isEqualTo("OPCAO_B");
+    }
+
+    @Test
     void getMobileInspectionDetailResponseDoesNotExposeSnapshotId() {
         // "snapshotId" must NOT appear in the response — only "inspectionItemId"
         InspectionResponse response = InspectionResponse.builder()

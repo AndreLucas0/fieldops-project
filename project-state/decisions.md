@@ -1,5 +1,50 @@
 # Technical Decisions
 
+## 2026-12-01 — Correções de integração da INT-FULL
+
+- **NC via sync aceita `createdAtDevice`.** O OpenAPI (`NonConformityCreateRequest`) e o app já
+  usavam o campo, e a coluna `created_at_device` existe. O backend era o lado divergente, então a
+  correção foi feita nele e o mobile não mudou. No backend o campo segue opcional, para não quebrar
+  quem cria NC por HTTP sem ele.
+- **Assinador S3 com path-style quando há endpoint explícito** (local e s3mock). Com AWS
+  (`useAwsDefaults`), o SDK resolve sozinho e nada muda.
+- **Guarda web em link direto ou F5 para rota proibida**: redireciona para `/dashboard` e avisa depois
+  da navegação. Na navegação interna continua retornando `false`, e a tela atual fica.
+- **Seletores percorrem as páginas** (`fetchAllPages`), em vez de aumentar `size`, que o contrato limita a 100.
+- **Teste de sync mobile contra a API real é opt-in** (`FIELDOPS_REAL_API=1`): exige a stack em execução,
+  e o `npm test` padrão continua offline.
+
+## 2026-12-01 — responses:batch não será implementado
+
+`POST /inspections/{id}/responses:batch` aparece no catálogo de endpoints
+(`api-rest.md` §12.11, `contrato-backend-frontend.md` §405,
+`telas-frontend.md:1840`). A exigência funcional correspondente é PBI-051
+(envio em lote respeitando dependências) e RN-068 a RN-070 (idempotência e
+falha isolada). Ela já é atendida por `POST /mobile/sync/push`, que o próprio
+contrato define como canal de envio em lote (`contrato-backend-frontend.md:1061`).
+O mobile usa esse canal para os quatro tipos do outbox. Nenhum cliente chama
+`responses:batch`. Implementá-lo duplicaria as regras de conflito e
+idempotência em um segundo caminho sem consumidor. O OpenAPI mantém a rota
+marcada `x-implementation-status: not-implemented`. Reavaliar se surgir
+consumidor fora do sync.
+
+## 2026-12-01 — RN-029 com mínimo de 10 caracteres na API
+
+A justificativa de cancelamento passa a exigir de 10 a 500 caracteres na API,
+sem contar espaços nas pontas. O critério é o mesmo de
+`inspection-cancel-dialog.component.ts`. O dono escolheu alinhar a API ao web,
+em vez de manter o mínimo de 1 caractere. Clientes que enviem justificativas
+curtas recebem 400. Validação por `@Pattern` em `CancelInspectionRequest`.
+
+## 2026-12-01 — Contrato: valueChoice, alias /templates e responses:batch
+
+`valueChoice` é campo próprio das respostas SINGLE_CHOICE, conforme o
+`InspectionResponseCreateRequest` e o sync push já existentes. A adição ao DTO
+de leitura e ao OpenAPI é aditiva. O web usa só o caminho documentado,
+`/inspection-templates`. O alias `/templates` continua no backend por
+compatibilidade. `responses:batch` fica no OpenAPI marcado como não implementado,
+para não apagar o contrato sem uma decisão de produto.
+
 ## 2026-11-26 — Health check e validação em PostgreSQL 16
 
 A API permite `GET /api/v1/actuator/health` sem JWT para o ALB, com detalhes

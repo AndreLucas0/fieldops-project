@@ -1,5 +1,14 @@
 # Backend — Pending Features
 
+## INT-FULL 2026-12-01 — pendências que continuam abertas
+
+- ~~**INT-FULL-BACKEND-RUN**~~ — **DONE 2026-12-01** (56 unit + 315 IT). Original: PENDING (ambiente): rodar `./mvnw verify` para validar G1/G7
+  (testes já escritos). Requer JDK 21 e Docker nesta máquina.
+- ~~**INT-FULL-E2E**~~ — **DONE 2026-12-01** (24/24 Playwright contra API real). Original: PENDING (ambiente): fluxo E2E Playwright no web contra a API real
+  (login por perfil, cadastros, modelo, agendamento, revisão/aprovação, auditoria). Depende do item acima.
+- **SUPERVISOR-SCOPE (RN-005)** — continua PENDING; mantido fora da INT-FULL por decisão do dono (2026-12-01).
+- Teste em aparelho Android e deploy AWS: inalterados (ver `docs/FINAL-DELIVERY.md`).
+
 ## Revalidação 2026-11-04
 
 Ver [recovery-validation-20261104.md](recovery-validation-20261104.md): projeção

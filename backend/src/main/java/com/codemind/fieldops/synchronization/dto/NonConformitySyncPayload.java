@@ -1,6 +1,7 @@
 package com.codemind.fieldops.synchronization.dto;
 
 import com.codemind.fieldops.nonconformity.domain.NonConformitySeverity;
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -15,5 +16,7 @@ public record NonConformitySyncPayload(
     String description,
     NonConformitySeverity severity,
     UUID snapshotId,
-    UUID responseId) {
+    UUID responseId,
+    /** Data de criação no aparelho (openapi NonConformityCreateRequest). */
+    Instant createdAtDevice) {
 }

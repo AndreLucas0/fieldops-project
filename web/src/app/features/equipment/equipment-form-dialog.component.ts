@@ -9,6 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { catchError, finalize, of } from 'rxjs';
 
 import { isApiError, type ApiError, type Equipment, type InspectionSite } from '../../core';
+import { fetchAllPages } from '../../core/http/fetch-all-pages';
 import { NotificationService } from '../../core/notifications/notification.service';
 import { EquipmentService, SitesService } from '../../core/services/resources';
 import { FormFieldErrorComponent } from '../../shared/components';
@@ -219,19 +220,18 @@ export class EquipmentFormDialogComponent {
   }
 
   private loadActiveSites(): void {
-    this.sitesService
-      .list({ page: 0, size: 100 })
+    fetchAllPages((page) => this.sitesService.list({ page, size: 100 }))
       .pipe(
         catchError((thrown: unknown) => {
           this.notifications.error(
             isApiError(thrown) ? thrown.userMessage : 'Não foi possível carregar os locais.',
           );
-          return of({ content: [], totalElements: 0, totalPages: 0, page: 0, size: 100 });
+          return of([] as InspectionSite[]);
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((page) => {
-        this.sites.set(page.content.filter((site) => site.status === 'ACTIVE'));
+      .subscribe((sites) => {
+        this.sites.set(sites.filter((site) => site.status === 'ACTIVE'));
         if (this.sites().length === 0)
           this.notifications.info('Cadastre um local ativo antes de adicionar equipamentos.');
       });

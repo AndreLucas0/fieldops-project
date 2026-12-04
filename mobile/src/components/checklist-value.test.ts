@@ -191,6 +191,12 @@ describe('toChecklistValue', () => {
     expect(value.conformity).toBe('CONFORMING');
     expect(value.observation).toBe('ok');
   });
+
+  it('lê a escolha única devolvida pelo servidor em valueChoice', () => {
+    const value = toChecklistValue(buildResponse({ valueText: null, valueChoice: 'OPCAO_B' }));
+
+    expect(value.valueText).toBe('OPCAO_B');
+  });
 });
 
 describe('countAnswered', () => {

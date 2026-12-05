@@ -8,14 +8,12 @@
     "scheme": "fieldops",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#101419",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.fieldops.mobile"
     },
     "android": {
       "package": "com.fieldops.mobile",
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
         "backgroundColor": "#101419",
@@ -40,7 +38,9 @@
           "imageWidth": 180
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-sqlite",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -11,7 +11,7 @@ type AddNetworkListener = (fn: NetworkListener) => { remove: () => void };
 export function useSyncOnForeground(
   _addNetworkListener: AddNetworkListener = addNetworkStateListener,
 ): void {
-  const appState = useRef<AppStateStatus>(AppState.currentState);
+  const appState = useRef<AppStateStatus>((AppState.currentState ?? 'active') as AppStateStatus);
   const prevReachable = useRef<boolean | null>(null);
   const addListenerRef = useRef(_addNetworkListener);
 

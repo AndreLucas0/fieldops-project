@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -32,7 +32,7 @@ export default function ChecklistScreen() {
   const { inspection, loading, error, reload } = useInspectionDetail(inspectionId);
   const checklist = useChecklist(inspection);
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const sectionOffsets = useRef(new Map<string, number>());
   /**
    * Seções recolhidas. Todas começam abertas: o técnico veio aqui para

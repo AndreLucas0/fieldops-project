@@ -1,4 +1,24 @@
 # FieldOps — Current Progress
+## APK Android — HTTP liberado e perfil EAS (2026-12-09)
+
+Branch `task/android-apk-cleartext-eas`, a partir de `origin/main` (`5a68855`).
+O backend passou para `http://32.196.168.59/api/v1`; a variável de repositório
+`FIELDOPS_API_BASE_URL` (usada pelo job `android-apk`) foi atualizada.
+
+Implementado:
+- `expo-build-properties` (~58.0.12) com `android.usesCleartextTraffic: true`.
+  O manifesto do APK release da CI (run 48428470305) não tinha a flag; com
+  targetSdk ≥ 28 o Android bloqueia HTTP sem TLS. `expo config --type introspect`
+  confirma `android:usesCleartextTraffic="true"` após a mudança.
+- `eas.json` (criado pelo `eas init`, com `extra.eas.projectId` no `app.json`):
+  perfil `preview` gera `.apk` (`buildType: apk`) e define
+  `EXPO_PUBLIC_API_BASE_URL` no `env` — o `mobile/.env` é ignorado pelo git e
+  não é enviado ao EAS.
+
+Não implementado: HTTPS no backend; build EAS não executado (exige login na conta Expo).
+Testes: `tsc --noEmit` limpo; Jest 445 aprovados / 1 suíte opt-in pulada.
+Não verificado em aparelho (nenhum dispositivo/emulador no host).
+
 
 ## INT-FULL — Integração completa (2026-12-01)
 

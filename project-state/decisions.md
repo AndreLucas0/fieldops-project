@@ -1,4 +1,13 @@
 # Technical Decisions
+## 2026-12-09 — HTTP sem TLS liberado no APK Android
+
+- O servidor de demonstração expõe a API só por HTTP (`32.196.168.59`). Para o APK
+  release alcançá-lo, `usesCleartextTraffic` foi ligado via `expo-build-properties`
+  para todo o app. É uma concessão da demonstração acadêmica: com HTTPS no backend,
+  a flag deve voltar a `false`.
+- A URL da API no EAS fica em `eas.json` (`build.preview.env`), porque o `.env`
+  local não é enviado. Na CI ela continua vindo de `vars.FIELDOPS_API_BASE_URL`.
+
 
 ## 2026-12-01 — Correções de integração da INT-FULL
 
